@@ -1,0 +1,292 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{.15in}
+\setlength{\textheight}{8.8in}
+\setlength{\topmargin}{-.55in}
+\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Sa}{S_m}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\src}[2]{\href{#1}{#2}}
+\title{Complementing a single fixed-gap pattern\\[3pt]
+\large A direct proof of the double-exponential lower bound}
+\author{Yuanhongde Wang}
+\date{Research preprint}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give another proof of the known complementation lower bound of
+Gelade and Neven. The input asks only whether two occurrences of $1$
+are exactly $m$ positions apart. To prove a size lower bound for its
+complement we write a block of free bits and, two chunks later, its
+bitwise complement. At any intervening cut, a language of possible
+prefixes that is safe to splice onto the remaining suffix determines
+the entire block up to a choice of offset. We use this fact at two
+interfaces of a syntax subtree. The proof works even for separation
+from a restricted positive sample and is formalized in Lean~4.
+\end{abstract}
+
+\section{The lower-bound question}
+Gelade and Neven~\cite{GN} ask in their introduction how expensive it is
+to construct an ordinary regular expression for a complement.
+We address the lower bound in \S4, Theorem~12(2), p.~12 of the public
+journal manuscript. The STACS version~\cite{S} already proves it.
+This is not an open-problem claim.
+
+Let $\Sigma=\{0,1,2,3\}$. Each letter, $\varepsilon$, and $\emptyset$
+costs one, as does each union, concatenation, or star. There is no
+sharing. Set $A=(0+1)+(2+3)$, $D_0=\varepsilon$, $D_{j+1}=A D_j$.
+For $m\ge1$ put
+\[
+ R_m=A^*\,1\,D_{m-1}\,1\,A^*,\qquad
+ \Sa=\Sigma^*\setminus L(R_m).
+\]
+Positions start at zero. A word is in $\Sa$ precisely when it has no
+two ones at positions $i,i+m$: a match has $m-1$ intervening letters,
+and any such pair supplies a match. Call these words safe.
+
+\begin{theorem}\label{thm:main}
+For every integer $n\ge1$, take $k=2n+12$ and $m=6k$.
+Then $|R_m|=96n+591\le687n$, while every ordinary regular expression
+for $\Sa$ has size strictly greater than $2^{2^n}$.
+\end{theorem}
+Indeed $|D_j|=8j+1$ and $|R_m|=8(m-1)+23$. The proof below places
+no restriction on the output. Renaming letters bijectively preserves
+size and commutes with all three operations, so the choice of names
+does not restrict the four-letter statement.
+
+\newpage
+\section{What a cut reveals}
+Fix $k\ge1$, put $B=3k$ and $m=2B$, and choose any sequence
+$X_0,X_1,\ldots$ of $k$-bit blocks. Chunk $r$ consists of three
+tracks of $k$ letters each. Write $X_r$ in track $r\bmod 3$ and, if
+$r\ge2$, write $\overline X_{r-2}$ in track $(r+1)\bmod3$. Fill
+unused tracks with zeros. Thus the tape begins as follows, with each
+$0$ denoting a zero block:
+\[
+\begin{array}{c|ccc}
+ r&0&1&2\\\hline
+ 0& X_0 & 0 & 0\\
+ 1& 0 & X_1 & 0\\
+ 2& \overline X_0 & 0 & X_2\\
+ 3& X_3 & \overline X_1 & 0\\
+ 4& 0 & X_4 & \overline X_2
+\end{array}
+\]
+Distance $m$ preserves the track and moves forward two chunks.
+An original bit is followed at that distance by its complement;
+an echoed bit is followed by a filler zero. Every finite prefix is safe.
+Write $H_k$ for prefixes ending at chunk boundaries over all choices
+of the sequence, including the empty prefix.
+
+Fix a prefix $w$ of length $N$. A \emph{port} is a language $P$.
+It passes at cut $i$ if
+\begin{equation}\label{eq:port}
+ w[0,i)\in P\qquad\text{and}\qquad
+ u\,w[i,N)\in \Sa\quad\text{for every }u\in P.
+\end{equation}
+This is a condition on both sides of the cut. No bound on the
+description or cardinality of $P$ is imposed.
+\begin{lemma}\label{lem:read}
+For each $P$ there is a set $F(P)$ of at most $m+1$ blocks such that
+if $(r+1)B\le i<(r+2)B$, $N\ge(r+3)B$ and $P$ passes at $i$,
+then $X_r\in F(P)$.
+\end{lemma}
+\begin{proof}
+The first copy starts at $p=rB+(r\bmod3)k$; its echo starts at
+$p+m$. Thus $p+k\le i\le p+m$ and $p+m+k\le N$.
+For each $0\le d\le m$ make one candidate block by setting its bit
+$j$, $0\le j<k$, to one exactly if
+\[
+  \exists u\in P:\quad |u|\ge d,\qquad u[|u|-d+j]=1,
+\]
+where an out-of-range position cannot witness the test. Take all
+candidates as $F(P)$. With $d=i-p$, every actual one is witnessed
+by the actual prefix. For an actual zero, the echo is one in the
+suffix at offset $m-d+j$. A witness $u$ would put another one
+exactly $m$ positions earlier in the spliced word, contradicting
+\eqref{eq:port}. The candidate at this offset is therefore $X_r$.
+\end{proof}
+Notably the other prefixes in $P$ need not be aligned or even come
+from the tapes. This matters at a star, where the number of previous
+iterations is unrestricted.
+
+\newpage
+\section{A tree with two tests per child}
+A tree has letter leaves of weight one, empty leaves of weight zero,
+and binary nodes of weight equal to the sum of their children's
+weights. Each edge to a child bears an ordered pair of ports
+$(P,Q)$. Fix an active interval $[a,b)\subseteq[0,N)$.
+A traversal on $[i,j)$ is any finite derivation under these rules:
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item Any tree can skip an interval disjoint from the active interval.
+A letter leaf can read one matching letter.
+\item Two consecutive traversals of the same tree can be joined.
+\item At a node, traverse either child on the same interval if the
+child's two ports pass at $i$ and $j$, respectively.
+\end{itemize}
+A tree \emph{covers} the active interval if some traversal starts at
+or before $a$ and ends at or after $b$. Shrinking the active interval
+preserves any traversal. Joins are free even at a leaf; this is a
+relaxation, not an equivalent semantics.
+
+\begin{lemma}\label{lem:comp}
+If $L(E)\subseteq\Sa$, there is a tree of weight at most $|E|$ that
+traverses every $w\in L(E)$ with the full word active.
+\end{lemma}
+\begin{proof}
+More generally suppose $P L(E)\subseteq Q$. Compile $E$ with
+interfaces $P,Q$. On an interval matching $E$, require the actual
+preceding prefix to lie in $P$ and the remaining suffix to be safe
+after every word of $Q$. Both interface tests then pass: appending
+the matched word sends every prefix in $P$ into $Q$.
+
+Use empty leaves for $\emptyset,\varepsilon$ (only the latter needs
+a zero-length skip) and letter leaves for literals. At a union use
+$(P,Q)$ on both children. At a product $UV$ put $D=P L(U)$.
+Use $(P,D)$ and $(D,Q)$. At the split the actual prefix belongs
+to $D$, and any word of $D$ followed by the matched $V$ lies in $Q$.
+Thus the two child traversals exist and join.
+
+At $U^*$ set $D=P L(U)^*$, so $P\subseteq D\subseteq Q$ and
+$D L(U)\subseteq D$. Give the body edge $(D,D)$ and use an unused
+empty second child. At every iteration boundary the actual prefix
+lies in $D$, and the remaining iterations send all of $D$ into $D$.
+Join the traversals, skipping if there are none. This compilation
+never copies the body. The root uses $P=\{\varepsilon\}$ and
+$Q=\Sa$.
+\end{proof}
+
+\begin{lemma}\label{lem:split}
+If $\wt(T)>c\ge1$, there is a proper subtree $U$ of weight
+$c/2<\wt(U)\le c$. Replace it by an empty leaf to get $V$.
+If neither port of its incoming edge passes strictly inside the
+active interval, coverage by $T$ implies coverage by $U$ or by $V$.
+\end{lemma}
+\begin{proof}
+Descend while a child weighs more than $c$, then choose a heavier
+child. If an invocation of $U$ meets the active interval in a letter,
+its endpoints force it to cover the entire interval. Otherwise
+replace each invocation by a skip, keeping all higher tests intact.
+\end{proof}
+
+\newpage
+\section{Building an unreadable interval}
+Define
+\[
+ c_0=1,\qquad c_{d+1}=c_d+\lfloor c_d/2\rfloor+1.
+\]
+For $s<e$ let $I(s,e)=[(s+1)B,(e+1)B)$. These are \emph{letter}
+intervals, one chunk later than the indices of the free blocks.
+
+\begin{lemma}\label{lem:avoid}
+Let $F\subseteq\bits^k$, $\wt(T)\le c_d$ and
+$|F|+2d(m+1)<2^k$. For any starting index $s$ we can choose $e>s$
+and blocks $X_s,\ldots,X_{e-1}$ outside $F$ so that $T$ cannot
+cover $I(s,e)$, for any completion of the sequence and any prefix
+of length $N\ge(e+2)B$.
+\end{lemma}
+\begin{proof}
+For $d=0$ choose $e=s+3$ and use any available block throughout
+the three indices. The original block in chunk $s+1$ and its echo
+in chunk $s+3$ lie inside the active interval. It contains both
+letters. Each active position in a traversal must be matched at
+a leaf, by induction on the traversal. So coverage costs at least
+two leaves.
+
+For the step from $d$ to $d+1$, use the induction hypothesis directly
+if $\wt(T)\le c_d$. Otherwise take $U,V$ from Lemma~\ref{lem:split}
+with $c=c_d$. Since $\wt(U)\ge\lfloor c_d/2\rfloor+1$,
+both pieces weigh at most $c_d$. For the two ports $P,Q$ on the
+chosen edge take
+\[
+ G=F\cup F(P)\cup F(Q),\qquad |G|+2d(m+1)<2^k .
+\]
+Apply the induction hypothesis first to $U$ starting at $s$, obtaining
+an end $z$, then to $V$ starting at $z$, obtaining $e$. Use $G$
+both times. The prescriptions are compatible because they concern
+disjoint sets of indices and each works for every completion.
+
+Every strict interior cut of $I(s,e)$ belongs to a half-open chunk
+$[(r+1)B,(r+2)B)$ with $s\le r<e$. The length condition supplies
+the full echo for each such $r$. Lemma~\ref{lem:read} excludes both
+ports, including at the join of the two intervals. Coverage would
+thus give coverage by $U$ or $V$; shrinking to $I(s,z)$ or $I(z,e)$,
+respectively, contradicts the prescription.
+\end{proof}
+
+\begin{theorem}[Separation]\label{thm:sep}
+If $2d(m+1)<2^k$ and $H_k\subseteq L(E)\subseteq\Sa$,
+then $|E|>c_d$.
+\end{theorem}
+\begin{proof}
+Otherwise apply Lemma~\ref{lem:avoid} to the compiled tree with
+$s=0$, $F=\emptyset$. Complete the tape arbitrarily and take
+$N=(e+2)B$. This prefix belongs to $H_k$, so Lemma~\ref{lem:comp}
+and shrinking give the prohibited coverage.
+\end{proof}
+
+\newpage
+\section{Parameters, comparison and verification}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+We have $c_{d+2}\ge 2c_d$ since each step multiplies by at least
+$3/2$. Thus $c_{2t}\ge 2^t$. Set $d=2\cdot2^n$ and $k=2n+12$.
+Using $n<2^n$ we obtain
+\[
+  2d(m+1)=2^n\,4(12n+73)<2^n\,2^{n+12}=2^k.
+\]
+All the test prefixes are safe, so Theorem~\ref{thm:sep} with
+$L(E)=\Sa$ gives the result.
+\end{proof}
+
+\paragraph{What changes from the earlier proofs.}
+Gelade and Neven~\cite[\S\S3--4]{GN} encode walks, prove a restriction
+on starred subexpressions (their sidekick lemma), and describe a
+union of errors in format and endpoint matching. Their proof already
+uses comparisons at a fixed offset. Here there is no format to check:
+the input names just one forbidden pair. The tapes are tests, not a
+specification of the full complement. At a cut we recover bits from
+a set of possible prefixes, not from a vertex common to the words
+of an iteration. The induction removes a weighted subtree and keeps
+the outside via skips, rather than pumping an encoded walk.
+
+Gruber and Holzer~\cite[Theorem~8 of the report]{GH} obtain the
+double-exponential order even on two letters. Their construction
+uses star-height-preserving encodings and a height-to-size bound.
+Our argument needs neither a star-height estimate nor a decoding
+homomorphism. Its conclusion applies to every intermediate language
+in Theorem~\ref{thm:sep}. These comparisons do not assert priority
+for the pattern or proof technique. We do not address the upper
+bound, intersection, or the one-unambiguous input case.
+
+\paragraph{Formal check.}
+\texttt{Key.lean} uses Lean 4.37.0 and \texttt{Std}.
+\texttt{Gap.compile}, \texttt{decode}, \texttt{splitTree} and
+\texttt{obstacle} establish the four lemmas. The traversal relation
+even allows a backwards skip (an empty set of positions); the
+coverage and splitting arguments still apply. \texttt{Gap.separation}
+checks Theorem~\ref{thm:sep}; \texttt{Gap.fixedGap} and
+\texttt{Gap.tocl12\_2} check the strict bound and existential
+statement over \texttt{Fin 4}. The renaming observation and
+literature comparison are not formalized.
+
+\begin{thebibliography}{9}\small
+\bibitem{GN} W. Gelade and F. Neven.
+\src{https://doi.org/10.1145/2071368.2071372}{Succinctness of the complement and intersection of regular expressions}.
+\emph{ACM Trans. Comput. Logic} 13(1), 4:1--4:19, 2012.
+\src{https://www.cs.utexas.edu/~tocl/a/401neven.pdf\#page=12}{Public manuscript, Theorem 12(2)}.
+\bibitem{S} W. Gelade and F. Neven.
+\src{https://doi.org/10.4230/LIPIcs.STACS.2008.1354}{Succinctness of the complement and intersection of regular expressions}.
+STACS 2008, 325--336. \src{https://arxiv.org/pdf/0802.2869\#page=8}{Theorem 4.1(2)}.
+\bibitem{GH} H. Gruber and M. Holzer.
+\src{https://doi.org/10.1007/978-3-642-02737-6_22}{Tight bounds on the descriptional complexity of regular expressions}.
+DLT 2009, 276--287.
+\src{https://www.informatik.uni-giessen.de/reports/Report0901.pdf\#page=8}{IFIG Report 0901, pp. 7--9}.
+\end{thebibliography}
+\end{document}

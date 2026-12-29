@@ -1,0 +1,23 @@
+$ sh verify.sh
+Lean (version 4.37.0, arm64-apple-darwin24.6.0, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
+Gap.separation {k : Nat} (hk : 0 < k) (d : Nat) (room : d * (2 * (gap k + 1)) < 2 ^ k) (x : R)
+  (sound : ∀ (w : W), L x w → Safe (gap k) w)
+  (test : ∀ (X : Nat → Code k) (r : Nat), L x (seg (tape hk X) 0 (pos k r))) : cap d < size x
+Gap.fixedGap (n : Nat) (x : R) (hx : ∀ (w : W), L x w ↔ ¬L (pattern (gap (2 * n + 12) - 1)) w) : 2 ^ 2 ^ n < size x
+Gap.inputSize (n : Nat) : size (pattern (gap (2 * n + 12) - 1)) = 96 * n + 591
+Gap.tocl12_2 (n : Nat) (hn : 0 < n) :
+  ∃ r, size r ≤ 687 * n ∧ ∀ (x : R), (∀ (w : W), L x w ↔ ¬L r w) → 2 ^ 2 ^ n ≤ size x
+'Gap.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.splitTree' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.tapeSafe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.obstacle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.separation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.pattern_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.pattern_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.fixedGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.inputSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Gap.tocl12_2' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0
