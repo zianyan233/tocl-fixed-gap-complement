@@ -1,5 +1,7 @@
 # Complementing a single fixed-gap pattern: a direct proof of the double-exponential lower bound
 
+[Zenodo archive](https://doi.org/10.5281/zenodo.25834627)
+
 **Independent preprint · 2026-12-29** · [Yuanhongde Wang](https://orcid.org/0009-0002-0915-1481) · [Paper (PDF)](paper/main.pdf) · [LaTeX](paper/main.tex)
 
 An alternative proof of the known [Gelade–Neven Theorem 12(2)](https://www.cs.utexas.edu/~tocl/a/401neven.pdf#page=12). For every positive n, a four-letter expression of size 96n+591 testing for two ones exactly 12n+72 positions apart has no ordinary complement expression of size at most 2^(2^n). The proof also gives a separation theorem for a family of test prefixes. No priority claim. The same paper's §6 is a different question, indexed as tocl-block-width-regex-intersection.

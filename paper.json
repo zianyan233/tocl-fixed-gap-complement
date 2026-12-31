@@ -32,5 +32,7 @@
       "url": "https://doi.org/10.1007/978-3-642-02737-6_22"
     }
   ],
-  "scope": "An alternative proof of the known [Gelade–Neven Theorem 12(2)](https://www.cs.utexas.edu/~tocl/a/401neven.pdf#page=12). For every positive n, a four-letter expression of size 96n+591 testing for two ones exactly 12n+72 positions apart has no ordinary complement expression of size at most 2^(2^n). The proof also gives a separation theorem for a family of test prefixes. No priority claim. The same paper's §6 is a different question, indexed as tocl-block-width-regex-intersection."
+  "scope": "An alternative proof of the known [Gelade–Neven Theorem 12(2)](https://www.cs.utexas.edu/~tocl/a/401neven.pdf#page=12). For every positive n, a four-letter expression of size 96n+591 testing for two ones exactly 12n+72 positions apart has no ordinary complement expression of size at most 2^(2^n). The proof also gives a separation theorem for a family of test prefixes. No priority claim. The same paper's §6 is a different question, indexed as tocl-block-width-regex-intersection.",
+  "doi": "10.5281/zenodo.25834627",
+  "zenodoDoi": "10.5281/zenodo.25834627"
 }
